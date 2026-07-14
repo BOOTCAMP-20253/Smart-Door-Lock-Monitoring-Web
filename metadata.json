@@ -1,0 +1,6 @@
+{
+  "name": "Anti Replay Attack Smart Door Lock",
+  "description": "Full-stack administrative dashboard and IoT simulation for a secure Smart Door Lock system using HMAC-SHA256, AES-128 GCM, and live counter synchronization to defeat replay attacks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
