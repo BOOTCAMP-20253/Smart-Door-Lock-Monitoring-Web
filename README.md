@@ -1,20 +1,318 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Anti-Replay Attack Smart Door Lock
 
-# Run and deploy your AI Studio app
+A full-stack web application implementing a secure smart door lock system with advanced anti-replay attack protection using cryptographic techniques (rolling counters, AES encryption, and HMAC validation).
 
-This contains everything you need to run your app locally.
+## 📋 Project Overview
 
-View your app in AI Studio: https://ai.studio/apps/c9ea60a5-78e3-4ac1-aa8a-d048456e3d72
+This project demonstrates a robust authentication system that prevents unauthorized access through replay attacks. The system uses a dual-mode architecture combining **static** and **rolling counter** authentication modes to protect against malicious actors who attempt to reuse previously captured transmission signals.
 
-## Run Locally
+### Key Features
 
-**Prerequisites:**  Node.js
+- **Anti-Replay Protection**: Uses rolling counters and cryptographic validation to prevent replay attacks
+- **Dual-Mode System**: 
+  - **STATIC Mode**: Uses fixed HMAC for testing
+  - **ROLLING Mode**: Uses incrementing counters for production security
+- **Hardware Monitoring**: Real-time telemetry of device status and authentication events
+- **Incident Logging**: Comprehensive audit trail of all access attempts and security events
+- **MySQL Database**: Persistent storage with configurable connection (Laragon compatible)
+- **Real-time Dashboard**: Live UI displaying system status, gate status, and incoming signals
 
+## 🏗️ Architecture
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+### Frontend
+- **Framework**: React 19 with TypeScript
+- **Build Tool**: Vite
+- **Styling**: Tailwind CSS
+- **UI Components**: Lucide icons, Motion animations
+- **State Management**: React hooks
+
+### Backend
+- **Framework**: Express.js with TypeScript
+- **Cryptography**: 
+  - AES encryption for data transmission
+  - HMAC for integrity verification
+  - Rolling counters for replay attack prevention
+- **Database**: MySQL with connection pooling
+- **Dual Mode**: Supports both mock in-memory and real MySQL backends
+
+### Database Schema
+
+The system manages 5 main tables:
+
+1. **USER**: System users and administrators
+2. **REMOTE_TRANSMITTER**: Stores device credentials and rolling counters
+3. **SMART_GATE_RECEIVER**: Manages gate status and authentication keys
+4. **INCIDENT_LOG**: Records all access attempts (success/replay attempts)
+5. **EXECUTED_QUERY**: Audit trail of database operations
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js 18+ 
+- npm or yarn
+- MySQL 5.7+ (optional, system works without it)
+- Laragon (recommended for Windows local development)
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd anti-replay-attack-smart-door-lock
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Set up environment variables** (optional)
+   
+   Create a `.env` file in the root directory:
+   ```env
+   DB_HOST=
+   DB_PORT=
+   DB_USER=
+   DB_PASSWORD=
+   DB_NAME=
+   
+   ```
+
+4. **Set up the database** (optional)
+   
+   If using MySQL, import the schema:
+   ```bash
+   mysql -u root -p smart_gate < schema.sql
+   ```
+
+### Development
+
+Start the development server:
+```bash
+npm run dev
+```
+
+The application will be available at `http://localhost:3000`
+
+### Building for Production
+
+```bash
+npm run build
+npm run start
+```
+
+## 🔐 Security Mechanisms
+
+### 1. Rolling Counter
+- Increments with each valid transmission
+- Prevents replay of old signals
+- Synchronized between transmitter and receiver
+
+### 2. AES Encryption
+- Encrypts the rolling counter
+- Uses 256-bit secret key (32 bytes)
+- Protects data during transmission
+
+### 3. HMAC Validation
+- Ensures message integrity
+- Validates authenticity of incoming signals
+- Uses SHA-256 hashing algorithm
+
+### 4. Incident Logging
+- Records all access attempts
+- Tracks failed authentication/replay attempts
+- Maintains audit trail for security analysis
+
+## 📊 System Workflow
+
+1. **Transmitter** (Remote/Device)
+   - Increments rolling counter
+   - Encrypts counter with AES key
+   - Computes HMAC tag
+   - Sends encrypted packet to receiver
+
+2. **Receiver** (Smart Gate)
+   - Receives encrypted packet
+   - Validates HMAC signature
+   - Decrypts counter with AES key
+   - Compares counter with last accepted value
+   - Grants access only if counter > last accepted counter
+   - Updates gate status and logs incident
+
+3. **Detection**
+   - If counter ≤ last accepted counter → **REPLAY_ATTACK** detected
+   - If counter > last accepted counter → **SUCCESS** (gate unlocks)
+
+## 🎮 UI Components
+
+### Main Dashboard
+- System mode indicator (STATIC/ROLLING)
+- Gate status display (LOCKED/UNLOCKED)
+- Live telemetry stream
+- Authentication event history
+
+### Hardware Monitor Card
+- Real-time signal visualization
+- Counter comparison display
+- Encryption/decryption indicators
+- HMAC validation status
+
+### Event Triggers
+- **Button Auth**: Simulate legitimate authentication
+- **Button Replay**: Simulate replay attack attempt
+- **Reset**: Clear state and restart system
+
+## 📝 API Endpoints
+
+### `/api/auth/transmit`
+Transmit an authentication signal
+
+**Body**:
+```json
+{
+  "device_id": "TX-802",
+  "encrypted_counter": "...",
+  "hmac_tag": "..."
+}
+```
+
+### `/api/gate/status`
+Get current gate status
+
+**Response**:
+```json
+{
+  "gate_id": "GATE-01",
+  "gate_status": "LOCKED|UNLOCKED",
+  "last_accepted_counter": 105
+}
+```
+
+### `/api/logs/incidents`
+Retrieve incident logs with pagination
+
+**Query Parameters**:
+- `limit`: Number of records (default: 20)
+- `offset`: Pagination offset (default: 0)
+
+### `/api/config/mode`
+Switch between STATIC and ROLLING modes
+
+**Body**:
+```json
+{
+  "mode": "STATIC|ROLLING"
+}
+```
+
+## 🧪 Testing
+
+### Static Mode
+- Uses hardcoded HMAC values
+- Useful for initial testing without database
+- No counter validation
+
+### Rolling Mode
+- Full replay attack prevention
+- Requires counter synchronization
+- Production-grade security
+
+### Simulating Replay Attack
+1. Set system to ROLLING mode
+2. Click "Transmit Auth" to establish baseline
+3. Click "Replay" to send the same signal again
+4. Observe REPLAY_ATTACK in incident logs
+
+## 📊 Monitoring & Telemetry
+
+The system provides real-time telemetry including:
+- Raw binary buffers received
+- AES encrypted blocks
+- HMAC computation tags
+- Timestamp of events
+- Access status (SUCCESS/REPLAY_ATTACK)
+
+## 🔧 Configuration
+
+### Default Credentials
+
+```javascript
+DEFAULT_GATE_ID = 
+DEFAULT_DEVICE_ID = 
+DEFAULT_USER_ID = 
+DEFAULT_ROLLING_COUNTER = 
+DEFAULT_AES_SECRET_KEY = 
+DEFAULT_HMAC_SECRET_KEY = 
+```
+
+### Environment-Specific Settings
+
+Edit `server.ts` to customize:
+- Default counter values
+- Secret keys
+- Mode initialization
+- MySQL connection parameters
+
+## 📦 Dependencies
+
+### Runtime
+- **express**: Web framework
+- **react**: UI library
+- **mysql2**: Database driver
+- **crypto**: Node.js cryptography
+- **dotenv**: Environment management
+- **lucide-react**: Icon library
+- **motion**: Animation library
+- **tailwindcss**: CSS framework
+
+### Development
+- **typescript**: Type safety
+- **vite**: Build tool
+- **tsx**: TypeScript execution
+- **esbuild**: JavaScript bundler
+
+## 🐛 Troubleshooting
+
+### MySQL Connection Issues
+- Ensure MySQL is running
+- Check `.env` credentials
+- Verify database `smart_gate` exists
+- System falls back to in-memory mode if MySQL unavailable
+
+### Port Already in Use
+```bash
+# Find process using port 3000
+lsof -i :3000
+# Kill process
+kill -9 <PID>
+```
+
+### Build Errors
+```bash
+npm run clean
+npm install
+npm run build
+```
+
+## 📚 Learning Resources
+
+This project demonstrates:
+- Cryptographic fundamentals (AES, HMAC, rolling counters)
+- React state management and real-time updates
+- Express.js REST API design
+- Database schema design
+- Security best practices for IoT/embedded systems
+- Full-stack TypeScript development
+
+## 📄 License
+
+This project is part of a semester project for educational purposes.
+
+## 👥 Contributors
+- [@salwanettaa](https://github.com/salwanettaa)
+- [@zaraa001](https://github.com/zaraa001)
+- [@wilskipor-lgtm](https://github.com/wilskipor-lgtm)
+---
+
+**Note**: This is a demonstration/educational project. For production deployment of smart locks, additional security measures should be implemented including TLS/SSL, device authentication, physical tampering detection, and professional security audits.
