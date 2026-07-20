@@ -34,12 +34,12 @@ export const HardwareMonitorCard: React.FC<HardwareMonitorCardProps> = ({
   }
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-lg p-5 shadow-lg shadow-black/40 font-mono text-xs flex flex-col justify-between h-full">
+    <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm font-mono text-xs flex flex-col justify-between h-full">
       {/* Card Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4 pb-2 border-b border-slate-800/80">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4 pb-2 border-b border-slate-100">
         <div className="flex items-center gap-2">
-          <Radio className="w-4 h-4 text-indigo-400 animate-pulse" />
-          <span className="text-slate-200 font-semibold uppercase tracking-wider">
+          <Radio className="w-4 h-4 text-[#0284C7] animate-pulse" />
+          <span className="text-[#0B1B3D] font-semibold uppercase tracking-wider">
             ESP32 Remote Monitor
           </span>
         </div>
@@ -50,12 +50,12 @@ export const HardwareMonitorCard: React.FC<HardwareMonitorCardProps> = ({
             <motion.span
               animate={{ opacity: [1, 0.7, 1] }}
               transition={{ duration: 1.5, repeat: Infinity }}
-              className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20 shadow-[0_0_8px_rgba(245,158,11,0.15)]"
+              className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-700 border border-amber-500/20 shadow-[0_0_8px_rgba(245,158,11,0.05)]"
             >
               MODE: VULNERABLE STATIC
             </motion.span>
           ) : (
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-500/15 text-cyan-400 border border-cyan-500/20 shadow-[0_0_10px_rgba(34,211,238,0.2)]">
+            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-[#0284C7]/10 text-[#0284C7] border border-[#0284C7]/20 shadow-[0_0_10px_rgba(2,132,199,0.1)]">
               MODE: ANTI-REPLAY SECURE (HMAC + AES)
             </span>
           )}
@@ -69,21 +69,21 @@ export const HardwareMonitorCard: React.FC<HardwareMonitorCardProps> = ({
           id="hardware-btn-auth"
           className={`flex flex-col justify-center items-center p-5 rounded-lg border-2 text-center transition-all duration-300 h-28 ${
             activeEvent === 'BUTTON_AUTH'
-              ? 'border-emerald-500 text-slate-900 font-bold bg-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.5)]'
-              : 'border-slate-800/80 text-slate-500 bg-slate-950/40 hover:border-slate-700/50'
+              ? 'border-emerald-600 text-white font-bold bg-emerald-600 shadow-[0_0_20px_rgba(5,150,105,0.3)]'
+              : 'border-slate-200 text-slate-400 bg-slate-50 hover:border-slate-300 hover:text-slate-600'
           }`}
           animate={
             activeEvent === 'BUTTON_AUTH'
               ? {
                   scale: [1, 1.04, 1, 1.04, 1],
-                  backgroundColor: '#10B981',
+                  backgroundColor: '#059669',
                 }
               : { scale: 1 }
           }
           transition={{ duration: 1.2, repeat: activeEvent === 'BUTTON_AUTH' ? Infinity : 0 }}
         >
-          <div className="flex items-center justify-center w-8 h-8 rounded-full mb-2 bg-black/10">
-            <ShieldCheck className={`w-5 h-5 ${activeEvent === 'BUTTON_AUTH' ? 'text-slate-900' : 'text-slate-600'}`} />
+          <div className="flex items-center justify-center w-8 h-8 rounded-full mb-2 bg-black/5">
+            <ShieldCheck className={`w-5 h-5 ${activeEvent === 'BUTTON_AUTH' ? 'text-white' : 'text-slate-400'}`} />
           </div>
           <span className="text-[10px] uppercase font-bold tracking-wider leading-tight">
             AUTHORIZED USER
@@ -97,9 +97,9 @@ export const HardwareMonitorCard: React.FC<HardwareMonitorCardProps> = ({
           className={`flex flex-col justify-center items-center p-5 rounded-lg border-2 text-center transition-all duration-300 h-28 ${
             activeEvent === 'BUTTON_REPLAY'
               ? systemMode === 'STATIC'
-                ? 'border-amber-500 text-slate-900 font-bold bg-amber-500 shadow-[0_0_20px_rgba(245,158,11,0.5)]'
-                : 'border-rose-500 text-slate-900 font-bold bg-rose-500 shadow-[0_0_20px_rgba(239,68,68,0.5)]'
-              : 'border-slate-800/80 text-slate-500 bg-slate-950/40 hover:border-slate-700/50'
+                ? 'border-amber-500 text-white font-bold bg-amber-500 shadow-[0_0_20px_rgba(245,158,11,0.3)]'
+                : 'border-rose-600 text-white font-bold bg-rose-600 shadow-[0_0_20px_rgba(220,38,38,0.3)]'
+              : 'border-slate-200 text-slate-400 bg-slate-50 hover:border-slate-300 hover:text-slate-600'
           }`}
           animate={
             activeEvent === 'BUTTON_REPLAY'
@@ -110,49 +110,49 @@ export const HardwareMonitorCard: React.FC<HardwareMonitorCardProps> = ({
                   }
                 : {
                     x: [-3, 3, -3, 3, -2, 2, -1, 1, 0],
-                    backgroundColor: '#EF4444',
+                    backgroundColor: '#DC2626',
                   }
               : { x: 0, scale: 1 }
           }
           transition={{ duration: systemMode === 'STATIC' ? 1.2 : 0.4, repeat: activeEvent === 'BUTTON_REPLAY' && systemMode === 'STATIC' ? Infinity : 0 }}
         >
-          <div className="flex items-center justify-center w-8 h-8 rounded-full mb-2 bg-black/10">
+          <div className="flex items-center justify-center w-8 h-8 rounded-full mb-2 bg-black/5">
             {activeEvent === 'BUTTON_REPLAY' && systemMode === 'STATIC' ? (
-              <ShieldCheck className="w-5 h-5 text-slate-900" />
+              <ShieldCheck className="w-5 h-5 text-white" />
             ) : (
-              <ShieldAlert className={`w-5 h-5 ${activeEvent === 'BUTTON_REPLAY' ? 'text-slate-900' : 'text-slate-600'}`} />
+              <ShieldAlert className={`w-5 h-5 ${activeEvent === 'BUTTON_REPLAY' ? 'text-white' : 'text-slate-400'}`} />
             )}
           </div>
           <span className="text-[10px] uppercase font-bold tracking-wider leading-tight">
             ATTACKER REPLAY
           </span>
-          <span className="text-[9px] opacity-75 mt-0.5">RTL-SDR / CAPTURE</span>
+          <span className="text-[9px] opacity-75 mt-0.5">ESP32 / CC1101 CAPTURE</span>
         </motion.div>
       </div>
 
       {/* Physical Solenoid Deadbolt State Visualizer */}
-      <div className="bg-slate-950/60 p-3.5 rounded-lg border border-slate-800/80 mb-3 flex items-center justify-between">
+      <div className="bg-slate-50 p-3.5 rounded-lg border border-slate-200 mb-3 flex items-center justify-between">
         <div className="flex flex-col">
-          <span className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider">Physical Lock Actuator</span>
-          <span className="text-[9px] text-slate-500 mt-0.5">Solenoid Deadbolt Status</span>
+          <span className="text-[10px] text-slate-500 uppercase font-semibold tracking-wider">Physical Lock Actuator</span>
+          <span className="text-[9px] text-slate-400 mt-0.5">Solenoid Deadbolt Status</span>
         </div>
         <div className="flex items-center">
           <span
             id="monitor-gate-status-pill"
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-black rounded-md uppercase tracking-wider transition-all duration-300 ${
               gateStatus === 'UNLOCKED'
-                ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.15)]'
-                : 'bg-rose-500/10 text-rose-400 border border-rose-500/30 shadow-[0_0_12px_rgba(239,68,68,0.15)]'
+                ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.05)]'
+                : 'bg-rose-500/10 text-rose-600 border border-rose-500/30 shadow-[0_0_12px_rgba(239,68,68,0.05)]'
             }`}
           >
             {gateStatus === 'UNLOCKED' ? (
               <>
-                <Unlock className="w-3 h-3 text-emerald-400 animate-bounce" />
+                <Unlock className="w-3 h-3 text-emerald-600 animate-bounce" />
                 UNLOCKED / ACCESS GRANTED
               </>
             ) : (
               <>
-                <Lock className="w-3 h-3 text-rose-400" />
+                <Lock className="w-3 h-3 text-rose-600" />
                 LOCKED / SECURE
               </>
             )}
@@ -161,19 +161,19 @@ export const HardwareMonitorCard: React.FC<HardwareMonitorCardProps> = ({
       </div>
 
       {/* Sub-header Dynamic Text */}
-      <div className="mt-2 bg-slate-950/80 rounded border border-slate-800/60 p-2.5 flex items-center justify-between">
+      <div className="mt-2 bg-slate-50 rounded border border-slate-200 p-2.5 flex items-center justify-between">
         <div className="flex items-center gap-2">
           {isPulsing && (
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#0284C7]/70 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#0284C7]"></span>
             </span>
           )}
           <span className={`text-[11px] leading-relaxed tracking-wide ${statusColor}`}>
             {statusText}
           </span>
         </div>
-        <span className="text-[9px] text-slate-500 uppercase tracking-wider">
+        <span className="text-[9px] text-slate-400 uppercase tracking-wider">
           {activeEvent}
         </span>
       </div>

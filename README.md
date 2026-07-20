@@ -39,11 +39,11 @@ This project demonstrates a robust authentication system that prevents unauthori
 
 The system manages 5 main tables:
 
-1. **USER**: System users and administrators
-2. **REMOTE_TRANSMITTER**: Stores device credentials and rolling counters
-3. **SMART_GATE_RECEIVER**: Manages gate status and authentication keys
-4. **INCIDENT_LOG**: Records all access attempts (success/replay attempts)
-5. **EXECUTED_QUERY**: Audit trail of database operations
+1. **USER**: System users and administrators.
+2. **LIVE_TELEMETRY**: Stores the latest hardware-reported packets (parsed raw buffers, AES blocks, and HMAC tags).
+3. **MONITOR_STATE**: Tracks lock status, the last accepted rolling counter, and system mode.
+4. **INCIDENT_LOG**: Records all access attempts (success/replay attempts).
+5. **EXECUTED_QUERY**: Audit trail of database operations.
 
 ## 🚀 Getting Started
 
@@ -165,39 +165,23 @@ npm run start
 
 ## 📝 API Endpoints
 
-### `/api/auth/transmit`
-Transmit an authentication signal
-
-**Body**:
-```json
-{
-  "device_id": "TX-802",
-  "encrypted_counter": "...",
-  "hmac_tag": "..."
-}
-```
-
-### `/api/gate/status`
-Get current gate status
+### `GET /api/gate-status`
+Retrieve current monitor gate status, system mode, and active telemetry stream state.
 
 **Response**:
 ```json
 {
   "gate_id": "GATE-01",
-  "gate_status": "LOCKED|UNLOCKED",
-  "last_accepted_counter": 105
+  "last_accepted_counter": 1,
+  "gate_status": "LOCKED",
+  "last_packet": null,
+  "telemetry_status": "NO_DATA",
+  "system_mode": "ROLLING"
 }
 ```
 
-### `/api/logs/incidents`
-Retrieve incident logs with pagination
-
-**Query Parameters**:
-- `limit`: Number of records (default: 20)
-- `offset`: Pagination offset (default: 0)
-
-### `/api/config/mode`
-Switch between STATIC and ROLLING modes
+### `POST /api/system-mode`
+Toggle between static and rolling counter authentication protocols.
 
 **Body**:
 ```json
@@ -205,6 +189,48 @@ Switch between STATIC and ROLLING modes
   "mode": "STATIC|ROLLING"
 }
 ```
+
+### `GET /api/logs`
+Retrieve up to 50 latest incident logs (audit trail) from the SQL database.
+
+**Response**:
+```json
+[
+  {
+    "log_id": 12,
+    "timestamp": "2026-07-15 19:40:02",
+    "received_counter": 5,
+    "access_status": "SUCCESS"
+  }
+]
+```
+
+### `GET /api/stream`
+Retrieve the current live state of the UI-connected telemetry stream data.
+
+### `POST /api/logs`
+The receiver callback endpoint triggered by the ESP32 Hardware Receiver / RF Interceptor.
+
+**Body**:
+```json
+{
+  "counter": 5,
+  "verdict": "SUCCESS",
+  "raw_buffer": "0x...",
+  "aes_block": "0x...",
+  "hmac_tag": "0x...",
+  "mode": "ROLLING"
+}
+```
+
+### `POST /api/reset`
+Truncate all database logs and restore initial conditions (`LOCKED` status, counter `1`, mode `ROLLING`).
+
+### `GET /api/queries`
+Fetch the 25 most recent database queries executed (audit log).
+
+### `POST /api/force-lock`
+Manually override the gate status to `LOCKED`.
 
 ## 🧪 Testing
 
@@ -226,25 +252,28 @@ Switch between STATIC and ROLLING modes
 
 ## 📊 Monitoring & Telemetry
 
-The system provides real-time telemetry including:
-- Raw binary buffers received
-- AES encrypted blocks
-- HMAC computation tags
-- Timestamp of events
-- Access status (SUCCESS/REPLAY_ATTACK)
+The dashboard provides real-time telemetry including:
+- **Telemetry Link Status**: Shows the status of the connection to the actual ESP32 hardware receiver. 
+  - `CONNECTED`: Active telemetry packet received from ESP32 within the last 5 seconds.
+  - `DISCONNECTED`: No telemetry packet from ESP32 received in the last 5 seconds (timed out/stale stream), or server connection lost.
+  - `NO_DATA`: No telemetry packets received since the server started.
+- **WebSocket Real-time Sync**: Establishes a persistent, bi-directional connection between the server and the frontend. The WebSocket is critical for pushing real-time updates directly to the dashboard client. The moment a new packet arrives at `/api/logs` from the ESP32 receiver, the server broadcasts it via WebSocket to instantly update the UI (showing raw hex buffers, AES blocks, HMAC validation status, door lock state transitions, and audit logs) without requiring page refreshes or database polling.
+- **Log Data**:
+  - Raw binary buffers received
+  - AES encrypted blocks
+  - HMAC computation tags
+  - Timestamp of events
+  - Access status (`SUCCESS` / `REPLAY_ATTACK`)
 
 ## 🔧 Configuration
 
-### Default Credentials
+### Default Door Owner Credentials
 
-```javascript
-DEFAULT_GATE_ID = 
-DEFAULT_DEVICE_ID = 
-DEFAULT_USER_ID = 
-DEFAULT_ROLLING_COUNTER = 
-DEFAULT_AES_SECRET_KEY = 
-DEFAULT_HMAC_SECRET_KEY = 
-```
+- **Username**: `owner`
+- **Password**: `owner123`
+- **Role**: `Door Owner`
+- **User ID**: `USR-001`
+- **Gate ID**: `GATE-01`
 
 ### Environment-Specific Settings
 

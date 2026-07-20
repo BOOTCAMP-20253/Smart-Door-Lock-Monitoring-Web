@@ -10,25 +10,45 @@
 CREATE TABLE IF NOT EXISTS `USER` (
   `user_id` VARCHAR(50) NOT NULL,
   `user_name` VARCHAR(100) NOT NULL,
+  `username` VARCHAR(50) NOT NULL,
+  `password` VARCHAR(255) NOT NULL,
   `role` VARCHAR(50) NOT NULL DEFAULT 'Admin',
-  PRIMARY KEY (`user_id`)
+  PRIMARY KEY (`user_id`),
+  UNIQUE KEY `idx_user_username` (`username`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 2. Create REMOTE_TRANSMITTER Table
-CREATE TABLE IF NOT EXISTS `REMOTE_TRANSMITTER` (
-  `device_id` VARCHAR(50) NOT NULL,
-  `rolling_counter` INT UNSIGNED NOT NULL DEFAULT 0,
-  `aes_secret_key` VARCHAR(64) NOT NULL,
-  PRIMARY KEY (`device_id`)
+-- Seed Default User Account (Door Owner)
+INSERT INTO `USER` (`user_id`, `user_name`, `username`, `password`, `role`) VALUES
+('USR-001', 'Smart Lock Owner', 'owner', 'owner123', 'Door Owner')
+ON DUPLICATE KEY UPDATE `user_name` = VALUES(`user_name`), `password` = VALUES(`password`), `role` = VALUES(`role`);
+
+-- 2. Create LIVE_TELEMETRY Table
+-- Stores the latest hardware-reported packet and can also be used as a packet history table.
+CREATE TABLE IF NOT EXISTS `LIVE_TELEMETRY` (
+  `telemetry_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `timestamp` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `received_counter` INT UNSIGNED NOT NULL,
+  `access_status` VARCHAR(20) NOT NULL,
+  `raw_buffer` VARCHAR(120) DEFAULT NULL,
+  `aes_block` VARCHAR(40) DEFAULT NULL,
+  `hmac_tag` VARCHAR(70) DEFAULT NULL,
+  `mode` VARCHAR(20) DEFAULT NULL,
+  `reason` VARCHAR(100) DEFAULT NULL,
+  `uptime_ms` BIGINT UNSIGNED DEFAULT NULL,
+  PRIMARY KEY (`telemetry_id`),
+  KEY `idx_live_telemetry_timestamp` (`timestamp`),
+  KEY `idx_live_telemetry_counter` (`received_counter`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 3. Create SMART_GATE_RECEIVER Table
-CREATE TABLE IF NOT EXISTS `SMART_GATE_RECEIVER` (
-  `gate_id` VARCHAR(50) NOT NULL,
-  `last_accepted_counter` INT UNSIGNED NOT NULL DEFAULT 0,
-  `hmac_secret_key` VARCHAR(64) NOT NULL,
+-- 3. Create MONITOR_STATE Table
+-- Stores lock status and last accepted counter without any secret material.
+CREATE TABLE IF NOT EXISTS `MONITOR_STATE` (
+  `state_id` VARCHAR(50) NOT NULL,
   `gate_status` VARCHAR(20) NOT NULL DEFAULT 'LOCKED',
-  PRIMARY KEY (`gate_id`)
+  `last_accepted_counter` INT UNSIGNED NOT NULL DEFAULT 0,
+  `system_mode` VARCHAR(20) NOT NULL DEFAULT 'ROLLING',
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`state_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 4. Create INCIDENT_LOG Table
@@ -49,21 +69,5 @@ CREATE TABLE IF NOT EXISTS `EXECUTED_QUERY` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- =====================================================================
--- SEED DATA - INITIAL VALUES FOR SYSTEM BOOTSTRAP
--- =====================================================================
-
--- Insert Default Admin User
-INSERT INTO `USER` (`user_id`, `user_name`, `role`) 
-VALUES ('USR-001', 'Admin Operator', 'Admin')
-ON DUPLICATE KEY UPDATE `user_name` = VALUES(`user_name`);
-
--- Insert Default Remote Key Fob Transmitter (AES Secret Key)
-INSERT INTO `REMOTE_TRANSMITTER` (`device_id`, `rolling_counter`, `aes_secret_key`)
-ON DUPLICATE KEY UPDATE `rolling_counter` = VALUES(`rolling_counter`);
-
--- Insert Smart Gate Receiver Configuration
-INSERT INTO `SMART_GATE_RECEIVER` (`gate_id`, `last_accepted_counter`, `hmac_secret_key`, `gate_status`)
-ON DUPLICATE KEY UPDATE `last_accepted_counter` = VALUES(`last_accepted_counter`);
 
 
