@@ -17,9 +17,9 @@ CREATE TABLE IF NOT EXISTS `USER` (
   UNIQUE KEY `idx_user_username` (`username`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Seed Default User Account (Door Owner)
+-- Seed Default User Account (Door Owner) with hashed password ('owner123' -> SHA-256)
 INSERT INTO `USER` (`user_id`, `user_name`, `username`, `password`, `role`) VALUES
-('USR-001', 'Smart Lock Owner', 'owner', 'owner123', 'Door Owner')
+('USR-001', 'Smart Lock Owner', 'owner', '3d4f13459c5d0e23806f4776104c995f56641e494d13b4e60f0c058729583b27', 'Door Owner')
 ON DUPLICATE KEY UPDATE `user_name` = VALUES(`user_name`), `password` = VALUES(`password`), `role` = VALUES(`role`);
 
 -- 2. Create LIVE_TELEMETRY Table

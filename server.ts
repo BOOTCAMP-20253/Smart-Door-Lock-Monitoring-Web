@@ -2,6 +2,7 @@ import express from 'express';
 import path from 'path';
 import mysql from 'mysql2/promise';
 import dotenv from 'dotenv';
+import crypto from 'crypto';
 import type { ResultSetHeader } from 'mysql2/promise';
 import { WebSocketServer, WebSocket } from 'ws';
 
@@ -25,12 +26,22 @@ interface User {
   password?: string;
 }
 
+export function hashPassword(password: string): string {
+  return crypto.createHash('sha256').update(password).digest('hex');
+}
+
+export function verifyPassword(passwordInput: string, storedHash: string): boolean {
+  if (!storedHash) return false;
+  const computedHash = hashPassword(passwordInput);
+  return computedHash === storedHash || passwordInput === storedHash;
+}
+
 const MOCK_USERS: User[] = [
   {
     user_id: 'USR-001',
     user_name: 'Smart Lock Owner',
     username: 'owner',
-    password: 'owner123',
+    password: hashPassword('owner123'),
     role: 'Door Owner'
   }
 ];
@@ -140,9 +151,10 @@ async function ensureBootstrapData() {
 
   try {
     for (const u of MOCK_USERS) {
+      const hashedPassword = u.password && u.password.length === 64 ? u.password : hashPassword(u.password || 'owner123');
       await dbPool.query(
         'INSERT INTO `USER` (`user_id`, `user_name`, `username`, `password`, `role`) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE `user_name` = VALUES(`user_name`), `password` = VALUES(`password`), `role` = VALUES(`role`)',
-        [u.user_id, u.user_name, u.username, u.password, u.role]
+        [u.user_id, u.user_name, u.username, hashedPassword, u.role]
       );
     }
 
@@ -159,11 +171,11 @@ async function authenticateUser(usernameInput: string, passwordInput: string): P
   if (useRealMySQL && dbPool) {
     try {
       const [rows] = await dbPool.query(
-        'SELECT user_id, user_name, username, role, password FROM `USER` WHERE `username` = ? AND `password` = ? LIMIT 1',
-        [usernameInput, passwordInput]
+        'SELECT user_id, user_name, username, role, password FROM `USER` WHERE `username` = ? LIMIT 1',
+        [usernameInput]
       );
       const row = (rows as any[])[0];
-      if (row) {
+      if (row && row.password && verifyPassword(passwordInput, row.password)) {
         return {
           user_id: row.user_id,
           user_name: row.user_name,
@@ -178,7 +190,7 @@ async function authenticateUser(usernameInput: string, passwordInput: string): P
 
   // Fallback to mock users array
   const match = MOCK_USERS.find(
-    u => u.username.toLowerCase() === usernameInput.toLowerCase() && u.password === passwordInput
+    u => u.username.toLowerCase() === usernameInput.toLowerCase() && u.password && verifyPassword(passwordInput, u.password)
   );
   if (match) {
     const { password, ...userWithoutPassword } = match;
