@@ -111,7 +111,7 @@ npm run start
 
 ### 2. AES Encryption
 - Encrypts the rolling counter
-- Uses 256-bit secret key (32 bytes)
+- Uses 128-bit secret key (16 bytes)
 - Protects data during transmission
 
 ### 3. HMAC Validation

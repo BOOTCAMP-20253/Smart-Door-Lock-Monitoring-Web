@@ -279,7 +279,7 @@ export default function App() {
 
             case 'RESET':
               setGateStatus('LOCKED');
-              setLastAcceptedCounter(104); // DEFAULT_ROLLING_COUNTER equivalent
+              setLastAcceptedCounter(0); // DEFAULT_ROLLING_COUNTER equivalent
               setSystemMode('ROLLING');
               setLogs([]);
               setLiveStream(null);

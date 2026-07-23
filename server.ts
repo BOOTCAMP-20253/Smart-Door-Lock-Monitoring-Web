@@ -678,7 +678,7 @@ app.post('/api/force-lock', async (req, res) => {
     return res.status(503).json({ error: 'MySQL database is not connected' });
   }
 
-  const sqlLock = `UPDATE SMART_GATE_RECEIVER SET gate_status = 'LOCKED' WHERE gate_id = '${DEFAULT_GATE_ID}';`;
+  const sqlLock = `UPDATE MONITOR_STATE SET gate_status = 'LOCKED' WHERE state_id = '${DEFAULT_GATE_ID}';`;
   logQuery(sqlLock);
   gate_status = 'LOCKED';
   await setMonitorState({ gate_status });
